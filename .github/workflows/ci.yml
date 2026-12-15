@@ -24,8 +24,13 @@ jobs:
       - name: Write revision.txt
         run: echo "${{ github.sha }}" > revision.txt
 
+      - name: Start app in background
+        run: |
+          npm start &
+          sleep 3
+
       - name: Run newman api test
-        run: npm run test:api
+        run: mkdir -p reports && npm run test:api
 
       - name: Upload newman-report
         uses: actions/upload-artifact@v4

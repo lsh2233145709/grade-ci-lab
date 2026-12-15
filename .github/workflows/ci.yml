@@ -1,0 +1,29 @@
+name: Grade API CI
+on: push
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install newman
+        run: npm install -g newman
+      - name: Run newman test
+        run: newman run ./postman/grade.json -e ./postman/local.json -r cli,junit --reporter-junit-export ./reports/newman.xml
+      - name: Write revision.txt
+        run: echo "${{ github.sha }}" > revision.txt
+      - name: Upload newman-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: reports/newman.xml
+      - name: Upload grade-api artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: grade-api-${{ github.sha }}
+          path: |
+            grade.cjs
+            revision.txt

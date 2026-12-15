@@ -1,4 +1,4 @@
-name: CI
+name: Grade API CI
 on:
   push:
     branches: [ main ]
@@ -21,5 +21,24 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Run test
-        run: npm test
+      - name: Write revision.txt
+        run: echo "${{ github.sha }}" > revision.txt
+
+      - name: Run newman api test
+        run: npm run test:api
+
+      - name: Upload newman-report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newman-report
+          path: reports/newman.xml
+
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: grade-api-${{ github.sha }}
+          path: |
+            dist/grade.cjs
+            revision.txt
